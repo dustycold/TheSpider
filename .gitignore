@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 构建产物
+build/
+dist/
+*.spec.bak
+*.exe
+*.zip
+installer/Output/
+
+# 运行时产物
+*.log
+data/
+output/
+
+# IDE 与系统文件
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+*.bak

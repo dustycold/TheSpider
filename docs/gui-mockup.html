@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER SPIDER - 赛博爬虫系统</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #12121f;
+            --bg-tertiary: #1a1a2e;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #00ff88;
+            --neon-blue: #0088ff;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0b0;
+            --border-color: #2a2a4a;
+            --glass-bg: rgba(18, 18, 31, 0.8);
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* 动态背景网格 */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* 霓虹光晕效果 */
+        .neon-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .glow-cyan {
+            background: var(--neon-cyan);
+            top: -200px;
+            right: -200px;
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        .glow-magenta {
+            background: var(--neon-magenta);
+            bottom: -200px;
+            left: -200px;
+            animation: pulse 4s ease-in-out infinite 2s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(1.1); }
+        }
+        
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部设计 */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-magenta), transparent);
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            animation: glitch 3s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+            98% { transform: translate(2px, 2px); }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        /* 导航标签 */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .nav-tab {
+            font-family: 'Orbitron', sans-serif;
+            padding: 12px 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+        
+        .nav-tab:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(188, 19, 254, 0.2));
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+        }
+        
+        /* 内容区域 */
+        .content-area {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-area.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title::before {
+            content: '◈';
+            color: var(--neon-magenta);
+        }
+        
+        /* 表单元素 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+        
+        .form-select option {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+            color: var(--bg-primary);
+            font-weight: 700;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 68, 68, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* 进度条 */
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* 复选框网格 */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 3px;
+            background: var(--bg-primary);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .checkbox-item input[type="checkbox"]:checked {
+            background: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+        }
+        
+        .checkbox-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--bg-primary);
+            font-weight: bold;
+        }
+        
+        /* 快捷链接 */
+        .quick-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-link {
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        
+        .quick-link:hover {
+            border-color: var(--neon-magenta);
+            color: var(--neon-magenta);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+        }
+        
+        /* 数据面板 */
+        .data-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .panel-header {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        .panel-content {
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        /* 日志区域 */
+        .log-area {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(42, 42, 74, 0.5);
+        }
+        
+        .log-entry.info { color: var(--neon-cyan); }
+        .log-entry.success { color: var(--neon-green); }
+        .log-entry.warning { color: var(--neon-magenta); }
+        .log-entry.error { color: #ff4444; }
+        
+        /* 数据表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        
+        .data-table th {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            text-align: left;
+            color: var(--neon-cyan);
+            font-weight: 600;
+            border-bottom: 2px solid var(--neon-cyan);
+            position: sticky;
+            top: 0;
+        }
+        
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+        
+        /* 状态栏 */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            z-index: 100;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            animation: blink 1s infinite;
+        }
+        
+        .status-dot.warning { background: var(--neon-magenta); }
+        .status-dot.error { background: #ff4444; }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .logo { font-size: 2rem; }
+            .data-panel { grid-template-columns: 1fr; }
+            .nav-tabs { flex-direction: column; }
+            .btn-group { flex-direction: column; }
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="neon-glow glow-cyan"></div>
+    <div class="neon-glow glow-magenta"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">CYBER SPIDER</h1>
+            <p class="subtitle">赛博爬虫系统 v2.0</p>
+        </header>
+        
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="builtin">📦 内置爬虫</button>
+            <button class="nav-tab" data-tab="custom">🔧 自定义爬取</button>
+            <button class="nav-tab" data-tab="music">🎵 音乐爬取</button>
+            <button class="nav-tab" data-tab="movie">🎬 电影爬取</button>
+            <button class="nav-tab" data-tab="novel">📚 小说爬取</button>
+        </nav>
+        
+        <!-- 内置爬虫 -->
+        <div id="builtin" class="content-area active">
+            <div class="card">
+                <h2 class="card-title">内置爬虫配置</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">选择爬虫</label>
+                    <select class="form-select" id="builtin-spider">
+                        <option value="example">示例爬虫</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">输出格式</label>
+                    <select class="form-select" id="builtin-format">
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">输出文件名</label>
+                    <input type="text" class="form-input" id="builtin-filename" value="output_builtin">
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="builtin-start">开始爬取</button>
+                    <button class="btn btn-danger" id="builtin-stop" disabled>停止爬取</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="builtin-progress"></div>
+                    </div>
+                    <div class="progress-text" id="builtin-progress-text">就绪</div>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="panel">
+                    <div class="panel-header">📝 日志信息</div>
+                    <div class="panel-content">
+                        <div class="log-area" id="builtin-log">
+                            <div class="log-entry info">[INFO] 内置爬虫模块已就绪</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">📊 数据预览</div>
+                    <div class="panel-content">
+                        <table class="data-table" id="builtin-data">
+                            <thead>
+                                <tr>
+                                    <th>字段</th>
+                                    <th>值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 自定义爬取 -->
+        <div id="custom" class="content-area">
+            <div class="card">
+                <h2 class="card-title">自定义爬取配置</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">目标网址</label>
+                    <input type="text" class="form-input" id="custom-url" value="https://example.com" placeholder="输入要爬取的网址">
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h3 class="card-title">解析选项</h3>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" checked> 📄 标题 (Title/H1)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" checked> 📝 段落内容
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox"> 🔗 链接列表
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox"> 🖼️ 图片信息
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox"> 📋 元数据
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox"> 📌 所有标题
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h3 class="card-title">输出设置</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">输出格式</label>
+                            <select class="form-select" id="custom-format">
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">输出文件名</label>
+                            <input type="text" class="form-input" id="custom-filename" value="output_custom">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="custom-start">开始爬取</button>
+                    <button class="btn btn-danger" id="custom-stop" disabled>停止爬取</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="custom-progress"></div>
+                    </div>
+                    <div class="progress-text" id="custom-progress-text">就绪</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 class="card-title">快捷链接</h3>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="setUrl('https://example.com')">🌐 示例网站</button>
+                    <button class="quick-link" onclick="setUrl('https://www.baidu.com')">🔍 百度</button>
+                    <button class="quick-link" onclick="setUrl('https://github.com')">💻 GitHub</button>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="panel">
+                    <div class="panel-header">📝 日志信息</div>
+                    <div class="panel-content">
+                        <div class="log-area" id="custom-log">
+                            <div class="log-entry info">[INFO] 自定义爬虫模块已就绪</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">📊 数据预览</div>
+                    <div class="panel-content">
+                        <table class="data-table" id="custom-data">
+                            <thead>
+                                <tr>
+                                    <th>字段</th>
+                                    <th>值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 音乐爬取 -->
+        <div id="music" class="content-area">
+            <div class="card">
+                <h2 class="card-title">音乐爬取配置</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">音乐网站地址</label>
+                    <input type="text" class="form-input" id="music-url" value="https://www.kuwo.cn/" placeholder="输入音乐网站网址">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">输出格式</label>
+                        <select class="form-select" id="music-format">
+                            <option value="json">JSON</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">输出文件名</label>
+                        <input type="text" class="form-input" id="music-filename" value="music_output">
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="music-start">开始爬取</button>
+                    <button class="btn btn-danger" id="music-stop" disabled>停止爬取</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="music-progress"></div>
+                    </div>
+                    <div class="progress-text" id="music-progress-text">就绪</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 class="card-title">常用音乐网站</h3>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="setMusicUrl('https://www.kuwo.cn/')">🎵 酷我音乐</button>
+                    <button class="quick-link" onclick="setMusicUrl('https://www.kugou.com/')">🎧 酷狗音乐</button>
+                    <button class="quick-link" onclick="setMusicUrl('https://www.xiami.com/')">🎶 虾米音乐</button>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="panel">
+                    <div class="panel-header">📝 日志信息</div>
+                    <div class="panel-content">
+                        <div class="log-area" id="music-log">
+                            <div class="log-entry info">[INFO] 音乐爬虫模块已就绪</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">🎶 歌曲列表</div>
+                    <div class="panel-content">
+                        <table class="data-table" id="music-data">
+                            <thead>
+                                <tr>
+                                    <th>歌曲名</th>
+                                    <th>歌手</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 电影爬取 -->
+        <div id="movie" class="content-area">
+            <div class="card">
+                <h2 class="card-title">电影爬取配置</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">电影网站地址</label>
+                    <input type="text" class="form-input" id="movie-url" value="https://movie.douban.com/chart" placeholder="输入电影网站网址">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">输出格式</label>
+                        <select class="form-select" id="movie-format">
+                            <option value="json">JSON</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">输出文件名</label>
+                        <input type="text" class="form-input" id="movie-filename" value="movie_output">
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="movie-start">开始爬取</button>
+                    <button class="btn btn-danger" id="movie-stop" disabled>停止爬取</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="movie-progress"></div>
+                    </div>
+                    <div class="progress-text" id="movie-progress-text">就绪</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 class="card-title">常用电影网站</h3>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="setMovieUrl('https://movie.douban.com/chart')">🎬 豆瓣电影</button>
+                    <button class="quick-link" onclick="setMovieUrl('https://www.1905.com/')">🎥 1905电影网</button>
+                    <button class="quick-link" onclick="setMovieUrl('https://www.mtime.com/')">🎞️ 时光网</button>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="panel">
+                    <div class="panel-header">📝 日志信息</div>
+                    <div class="panel-content">
+                        <div class="log-area" id="movie-log">
+                            <div class="log-entry info">[INFO] 电影爬虫模块已就绪</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">🎬 电影列表</div>
+                    <div class="panel-content">
+                        <table class="data-table" id="movie-data">
+                            <thead>
+                                <tr>
+                                    <th>电影名</th>
+                                    <th>评分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 小说爬取 -->
+        <div id="novel" class="content-area">
+            <div class="card">
+                <h2 class="card-title">小说爬取配置</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">小说网站地址</label>
+                    <input type="text" class="form-input" id="novel-url" value="https://www.qidian.com/" placeholder="输入小说网站网址">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">输出格式</label>
+                        <select class="form-select" id="novel-format">
+                            <option value="json">JSON</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">输出文件名</label>
+                        <input type="text" class="form-input" id="novel-filename" value="novel_output">
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="novel-start">开始爬取</button>
+                    <button class="btn btn-danger" id="novel-stop" disabled>停止爬取</button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="novel-progress"></div>
+                    </div>
+                    <div class="progress-text" id="novel-progress-text">就绪</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 class="card-title">常用小说网站</h3>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="setNovelUrl('https://www.qidian.com/')">📖 起点中文网</button>
+                    <button class="quick-link" onclick="setNovelUrl('https://www.jjwxc.net/')">✨ 晋江文学城</button>
+                    <button class="quick-link" onclick="setNovelUrl('https://www.17k.com/')">📚 17K小说网</button>
+                </div>
+            </div>
+            
+            <div class="data-panel">
+                <div class="panel">
+                    <div class="panel-header">📝 日志信息</div>
+                    <div class="panel-content">
+                        <div class="log-area" id="novel-log">
+                            <div class="log-entry info">[INFO] 小说爬虫模块已就绪</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">📚 小说列表</div>
+                    <div class="panel-content">
+                        <table class="data-table" id="novel-data">
+                            <thead>
+                                <tr>
+                                    <th>小说名</th>
+                                    <th>作者</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-secondary);">暂无数据</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="status-bar">
+        <div class="status-indicator">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">系统就绪</span>
+        </div>
+        <div>CYBER SPIDER v2.0 | 赛博朋克风格</div>
+    </div>
+    
+    <script>
+        // 标签切换功能
+        const tabs = document.querySelectorAll('.nav-tab');
+        const contents = document.querySelectorAll('.content-area');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // URL设置函数
+        function setUrl(url) {
+            document.getElementById('custom-url').value = url;
+        }
+        
+        function setMusicUrl(url) {
+            document.getElementById('music-url').value = url;
+        }
+        
+        function setMovieUrl(url) {
+            document.getElementById('movie-url').value = url;
+        }
+        
+        function setNovelUrl(url) {
+            document.getElementById('novel-url').value = url;
+        }
+        
+        // 模拟爬虫功能
+        let isRunning = false;
+        
+        function startSpider(type) {
+            if (isRunning) return;
+            
+            isRunning = true;
+            const startBtn = document.getElementById(`${type}-start`);
+            const stopBtn = document.getElementById(`${type}-stop`);
+            const progressBar = document.getElementById(`${type}-progress`);
+            const progressText = document.getElementById(`${type}-progress-text`);
+            const logArea = document.getElementById(`${type}-log`);
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusDot.className = 'status-dot warning';
+            statusText.textContent = '爬虫运行中...';
+            
+            addLog(logArea, 'info', `[INFO] 开始${type}爬取任务...`);
+            addLog(logArea, 'info', `[INFO] 初始化爬虫引擎...`);
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+                
+                if (progress < 30) {
+                    addLog(logArea, 'info', `[INFO] 正在解析目标页面...`);
+                } else if (progress < 60) {
+                    addLog(logArea, 'info', `[INFO] 提取数据中...`);
+                } else if (progress < 90) {
+                    addLog(logArea, 'info', `[INFO] 处理和格式化数据...`);
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    addLog(logArea, 'success', `[SUCCESS] 爬取任务完成！`);
+                    addLog(logArea, 'info', `[INFO] 数据已保存到输出文件`);
+                    
+                    // 添加示例数据
+                    addSampleData(type);
+                    
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    statusDot.className = 'status-dot';
+                    statusText.textContent = '系统就绪';
+                    isRunning = false;
+                }
+            }, 500);
+        }
+        
+        function stopSpider(type) {
+            const startBtn = document.getElementById(`${type}-start`);
+            const stopBtn = document.getElementById(`${type}-stop`);
+            const logArea = document.getElementById(`${type}-log`);
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            addLog(logArea, 'warning', `[WARNING] 用户停止了爬取任务`);
+            
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusDot.className = 'status-dot';
+            statusText.textContent = '系统就绪';
+            isRunning = false;
+        }
+        
+        function addLog(logArea, type, message) {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = message;
+            logArea.appendChild(logEntry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+        
+        function addSampleData(type) {
+            const dataTable = document.getElementById(`${type}-data`);
+            const tbody = dataTable.querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            let sampleData = [];
+            
+            switch(type) {
+                case 'builtin':
+                    sampleData = [
+                        { field: '状态', value: '成功' },
+                        { field: '数据条数', value: '150' },
+                        { field: '耗时', value: '3.2秒' },
+                        { field: '文件大小', value: '45KB' }
+                    ];
+                    break;
+                case 'custom':
+                    sampleData = [
+                        { field: '页面标题', value: '示例网站首页' },
+                        { field: '段落数', value: '23' },
+                        { field: '链接数', value: '45' },
+                        { field: '图片数', value: '12' }
+                    ];
+                    break;
+                case 'music':
+                    sampleData = [
+                        { field: '歌曲名', value: '赛博朋克' },
+                        { field: '歌手', value: '电子音乐家' },
+                        { field: '歌曲名', value: '霓虹灯光' },
+                        { field: '歌手', value: '未来乐队' }
+                    ];
+                    break;
+                case 'movie':
+                    sampleData = [
+                        { field: '电影名', value: '银翼杀手2049' },
+                        { field: '评分', value: '8.3' },
+                        { field: '电影名', value: '攻壳机动队' },
+                        { field: '评分', value: '7.9' }
+                    ];
+                    break;
+                case 'novel':
+                    sampleData = [
+                        { field: '小说名', value: '赛博风暴' },
+                        { field: '作者', value: '未来作家' },
+                        { field: '小说名', value: '霓虹城市' },
+                        { field: '作者', value: '电子文人' }
+                    ];
+                    break;
+            }
+            
+            sampleData.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.field}</td>
+                    <td>${item.value}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 绑定按钮事件
+        document.getElementById('builtin-start').addEventListener('click', () => startSpider('builtin'));
+        document.getElementById('builtin-stop').addEventListener('click', () => stopSpider('builtin'));
+        
+        document.getElementById('custom-start').addEventListener('click', () => startSpider('custom'));
+        document.getElementById('custom-stop').addEventListener('click', () => stopSpider('custom'));
+        
+        document.getElementById('music-start').addEventListener('click', () => startSpider('music'));
+        document.getElementById('music-stop').addEventListener('click', () => stopSpider('music'));
+        
+        document.getElementById('movie-start').addEventListener('click', () => startSpider('movie'));
+        document.getElementById('movie-stop').addEventListener('click', () => stopSpider('movie'));
+        
+        document.getElementById('novel-start').addEventListener('click', () => startSpider('novel'));
+        document.getElementById('novel-stop').addEventListener('click', () => stopSpider('novel'));
+        
+        // 键盘快捷键
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const activeTab = document.querySelector('.nav-tab.active');
+                if (activeTab) {
+                    const type = activeTab.dataset.tab;
+                    startSpider(type);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

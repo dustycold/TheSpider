@@ -1,0 +1,10 @@
+# CyberSpider 运行时依赖
+# 说明：GUI 使用标准库 tkinter，无需 PyQt5；网络层使用 requests，未使用 aiohttp。
+# 版本采用下限约束，以兼容 Python 3.13（3.13 无 pandas 2.2.1 等旧版本 wheel）。
+requests>=2.31.0
+beautifulsoup4>=4.12.2
+lxml>=5.1.0
+pandas>=2.2.3
+openpyxl>=3.1.2
+PyYAML>=6.0.1
+fake-useragent>=1.4.0
